@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Lumière Pilates Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&family=Jost:wght@200;300;400;500&display=swap">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-star">✦</span>
+    <div>
+      <span class="logo-name">Lumière</span>
+      <span class="logo-sub">Admin Panel</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+    <a href="#" class="nav-item active" data-page="overview">
+      <span class="nav-icon">◈</span> Vue d'ensemble
+    </a>
+    <a href="#" class="nav-item" data-page="reservations">
+      <span class="nav-icon">◎</span> Réservations
+      <span class="nav-badge" id="badge-resa">8</span>
+    </a>
+    <a href="#" class="nav-item" data-page="clients">
+      <span class="nav-icon">○</span> Clientes
+    </a>
+    <a href="#" class="nav-item" data-page="messages">
+      <span class="nav-icon">✉</span> Messages
+      <span class="nav-badge" id="badge-msg">3</span>
+    </a>
+
+    <div class="nav-section-label">Gestion</div>
+    <a href="#" class="nav-item" data-page="planning">
+      <span class="nav-icon">◷</span> Planning
+    </a>
+    <a href="#" class="nav-item" data-page="revenus">
+      <span class="nav-icon">◇</span> Revenus
+    </a>
+    <a href="#" class="nav-item" data-page="boutique">
+      <span class="nav-icon">⊕</span> Boutique
+    </a>
+
+    <div class="nav-section-label">Compte</div>
+    <a href="index.html" class="nav-item">
+      <span class="nav-icon">←</span> Voir le site
+    </a>
+    <a href="#" class="nav-item" id="logoutBtn">
+      <span class="nav-icon">⊗</span> Déconnexion
+    </a>
+  </nav>
+
+  <div class="sidebar-admin">
+    <div class="admin-avatar">A</div>
+    <div>
+      <div class="admin-name">Admin Lumière</div>
+      <div class="admin-role">Propriétaire</div>
+    </div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<main class="main-content">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+      <div>
+        <h1 class="page-title" id="pageTitle">Vue d'ensemble</h1>
+        <p class="page-date" id="pageDate"></p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" placeholder="Rechercher une cliente…" id="globalSearch">
+      </div>
+      <button class="notif-btn" id="notifBtn">
+        🔔 <span class="notif-dot"></span>
+      </button>
+      <button class="topbar-cta" onclick="showPage('reservations')">+ Nouvelle réservation</button>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════
+       PAGE: OVERVIEW
+  ══════════════════════════════ -->
+  <div class="page active" id="page-overview">
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon rose">◈</div>
+        <div class="kpi-body">
+          <div class="kpi-value" data-target="47">0</div>
+          <div class="kpi-label">Clientes actives</div>
+          <div class="kpi-trend up">↑ +5 ce mois</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon gold">◎</div>
+        <div class="kpi-body">
+          <div class="kpi-value" data-target="138">0</div>
+          <div class="kpi-label">Réservations / mois</div>
+          <div class="kpi-trend up">↑ +12% vs mois dernier</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon green">◐</div>
+        <div class="kpi-body">
+          <div class="kpi-value-text">284 500 DZD</div>
+          <div class="kpi-label">Revenu ce mois</div>
+          <div class="kpi-trend up">↑ +18% vs mois dernier</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon blue">○</div>
+        <div class="kpi-body">
+          <div class="kpi-value" data-target="94">0</div>
+          <div class="kpi-label">Taux de présence %</div>
+          <div class="kpi-trend up">↑ Excellent</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts row -->
+    <div class="charts-row">
+      <div class="chart-card wide">
+        <div class="chart-header">
+          <h3>Réservations par cours — semaine</h3>
+          <select class="chart-select" id="chartPeriod">
+            <option>Cette semaine</option>
+            <option>Ce mois</option>
+            <option>Ce trimestre</option>
+          </select>
+        </div>
+        <canvas id="chartCours" height="220"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>Répartition abonnements</h3>
+        </div>
+        <canvas id="chartAbos" height="220"></canvas>
+      </div>
+    </div>
+
+    <!-- Revenue chart -->
+    <div class="chart-card" style="margin-bottom:1.5rem">
+      <div class="chart-header">
+        <h3>Revenus mensuels (DZD)</h3>
+        <div class="chart-legend">
+          <span class="legend-dot rose"></span> Cours
+          <span class="legend-dot gold" style="margin-left:1rem"></span> Boutique
+          <span class="legend-dot green" style="margin-left:1rem"></span> Café
+        </div>
+      </div>
+      <canvas id="chartRevenu" height="160"></canvas>
+    </div>
+
+    <!-- Recent activity row -->
+    <div class="activity-row">
+      <div class="activity-card">
+        <div class="card-header">
+          <h3>Réservations récentes</h3>
+          <a href="#" onclick="showPage('reservations')" class="card-link">Voir tout →</a>
+        </div>
+        <div class="mini-list" id="miniResaList"></div>
+      </div>
+      <div class="activity-card">
+        <div class="card-header">
+          <h3>Derniers messages</h3>
+          <a href="#" onclick="showPage('messages')" class="card-link">Voir tout →</a>
+        </div>
+        <div class="mini-list" id="miniMsgList"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════
+       PAGE: RÉSERVATIONS
+  ══════════════════════════════ -->
+  <div class="page" id="page-reservations">
+    <div class="page-toolbar">
+      <div class="toolbar-filters">
+        <button class="filter-btn active" data-resa-filter="all">Toutes</button>
+        <button class="filter-btn" data-resa-filter="en_attente">En attente</button>
+        <button class="filter-btn" data-resa-filter="confirme">Confirmées</button>
+        <button class="filter-btn" data-resa-filter="annule">Annulées</button>
+      </div>
+      <div class="toolbar-right">
+        <input type="text" class="table-search" placeholder="🔍 Chercher…" id="resaSearch">
+        <button class="btn-export" onclick="exportCSV()">⬇ Exporter CSV</button>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <table class="data-table" id="resaTable">
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>Cours</th>
+            <th>Date & Heure</th>
+            <th>Abonnement</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="resaBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Detail panel -->
+    <div class="detail-panel" id="resaDetail" style="display:none">
+      <div class="detail-header">
+        <h3 id="detailName">—</h3>
+        <button class="detail-close" onclick="closeDetail()">✕</button>
+      </div>
+      <div class="detail-body" id="detailBody"></div>
+      <div class="detail-actions">
+        <button class="btn-confirm" onclick="confirmResa()">✓ Confirmer</button>
+        <button class="btn-cancel-resa" onclick="cancelResa()">✕ Annuler</button>
+        <button class="btn-reply" onclick="showPage('messages')">✉ Envoyer message</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PAGE: CLIENTES
+  ══════════════════════════════ -->
+  <div class="page" id="page-clients">
+    <div class="page-toolbar">
+      <div class="toolbar-filters">
+        <button class="filter-btn active" data-client-filter="all">Toutes</button>
+        <button class="filter-btn" data-client-filter="premium">Premium</button>
+        <button class="filter-btn" data-client-filter="lumiere">Lumière</button>
+        <button class="filter-btn" data-client-filter="essentiel">Essentiel</button>
+      </div>
+      <input type="text" class="table-search" placeholder="🔍 Chercher une cliente…" id="clientSearch">
+    </div>
+
+    <div class="clients-grid" id="clientsGrid"></div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PAGE: MESSAGES
+  ══════════════════════════════ -->
+  <div class="page" id="page-messages">
+    <div class="messages-layout">
+      <div class="msg-sidebar">
+        <div class="msg-sidebar-header">
+          <h3>Boîte de réception</h3>
+          <span class="msg-count" id="unreadCount">3 non lus</span>
+        </div>
+        <div class="msg-list" id="msgList"></div>
+      </div>
+      <div class="msg-content" id="msgContent">
+        <div class="msg-empty">
+          <span style="font-size:3rem">✉</span>
+          <p>Sélectionnez un message</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PAGE: PLANNING
+  ══════════════════════════════ -->
+  <div class="page" id="page-planning">
+    <div class="planning-nav">
+      <button class="plan-btn" id="prevWeek">← Semaine préc.</button>
+      <h3 id="planningWeekLabel"></h3>
+      <button class="plan-btn" id="nextWeek">Semaine suiv. →</button>
+    </div>
+    <div class="planning-grid" id="planningGrid"></div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PAGE: REVENUS
+  ══════════════════════════════ -->
+  <div class="page" id="page-revenus">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon rose">◈</div>
+        <div class="kpi-body">
+          <div class="kpi-value-text">284 500 DZD</div>
+          <div class="kpi-label">Ce mois (Mai 2025)</div>
+          <div class="kpi-trend up">↑ +18%</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon gold">◎</div>
+        <div class="kpi-body">
+          <div class="kpi-value-text">1 240 000 DZD</div>
+          <div class="kpi-label">Total année 2025</div>
+          <div class="kpi-trend up">↑ En bonne voie</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon green">◐</div>
+        <div class="kpi-body">
+          <div class="kpi-value-text">6 052 DZD</div>
+          <div class="kpi-label">Panier moyen / cliente</div>
+          <div class="kpi-trend up">↑ +5%</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon blue">○</div>
+        <div class="kpi-body">
+          <div class="kpi-value-text">47 clientes</div>
+          <div class="kpi-label">Abonnées actives</div>
+          <div class="kpi-trend up">↑ +5 ce mois</div>
+        </div>
+      </div>
+    </div>
+    <div class="charts-row">
+      <div class="chart-card wide">
+        <div class="chart-header"><h3>Revenus mensuels 2025</h3></div>
+        <canvas id="chartRevenu2" height="200"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header"><h3>Sources de revenus</h3></div>
+        <canvas id="chartSources" height="200"></canvas>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="card-header" style="padding:1.2rem 1.5rem;border-bottom:1px solid rgba(197,122,90,0.1)">
+        <h3>Transactions récentes</h3>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr><th>Cliente</th><th>Type</th><th>Montant</th><th>Date</th><th>Statut</th></tr>
+        </thead>
+        <tbody id="transactionBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PAGE: BOUTIQUE
+  ══════════════════════════════ -->
+  <div class="page" id="page-boutique">
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="kpi-card">
+        <div class="kpi-icon rose">⊕</div>
+        <div class="kpi-body">
+          <div class="kpi-value-text">38 400 DZD</div>
+          <div class="kpi-label">Ventes boutique ce mois</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon gold">◎</div>
+        <div class="kpi-body">
+          <div class="kpi-value" data-target="24">0</div>
+          <div class="kpi-label">Commandes ce mois</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon green">◐</div>
+        <div class="kpi-body">
+          <div class="kpi-value-text">1 600 DZD</div>
+          <div class="kpi-label">Panier moyen boutique</div>
+        </div>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="card-header" style="padding:1.2rem 1.5rem;border-bottom:1px solid rgba(197,122,90,0.1)">
+        <h3>Stock produits</h3>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr><th>Produit</th><th>Catégorie</th><th>Prix</th><th>Stock</th><th>Vendus</th><th>Statut</th></tr>
+        </thead>
+        <tbody id="stockBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<!-- Toast notification -->
+<div class="toast" id="toast"></div>
+
+<script src="dashboard.js"></script>
+</body>
+</html>
